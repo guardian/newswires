@@ -41,6 +41,7 @@ import {
 	InstanceClass,
 	InstanceSize,
 	InstanceType,
+	Peer,
 	Port,
 } from 'aws-cdk-lib/aws-ec2';
 import { Schedule } from 'aws-cdk-lib/aws-events';
@@ -68,7 +69,12 @@ import {
 } from 'newswires-shared/constants';
 import type { PollerId } from 'newswires-shared/pollers';
 import { POLLERS_CONFIG } from 'newswires-shared/pollers';
-import { appName, LAMBDA_ARCHITECTURE, LAMBDA_RUNTIME } from './constants';
+import {
+	appName,
+	CLOUDFRONT_ORIGIN_FACING_PREFIX_LIST_ID,
+	LAMBDA_ARCHITECTURE,
+	LAMBDA_RUNTIME,
+} from './constants';
 import { GuDatabase } from './constructs/database';
 import { PollerLambda } from './constructs/pollerLambda';
 import { createLocalRunDeveloperPolicy } from './local-run-developer-policy';
@@ -510,7 +516,11 @@ export class Newswires extends GuStack {
 
 		const newswiresApp = new GuPlayApp(this, {
 			app: appName,
-			access: { scope: AccessScope.PUBLIC },
+			// Only CloudFront can reach the load balancer, so requests can't bypass the WAF
+			access: {
+				scope: AccessScope.RESTRICTED,
+				cidrRanges: [Peer.prefixList(CLOUDFRONT_ORIGIN_FACING_PREFIX_LIST_ID)],
+			},
 			privateSubnets,
 			instanceType: InstanceType.of(InstanceClass.T4G, InstanceSize.SMALL),
 			certificateProps: {
