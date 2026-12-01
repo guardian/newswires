@@ -6,27 +6,44 @@ import { CfnLoggingConfiguration, CfnWebACL } from 'aws-cdk-lib/aws-wafv2';
 
 const redactedHeaders = ['authorization', 'cookie', 'csrf-token'];
 
-const managedRuleGroups = [
-	'AWSManagedRulesCommonRuleSet',
-	'AWSManagedRulesKnownBadInputsRuleSet',
-	'AWSManagedRulesAdminProtectionRuleSet',
-	'AWSManagedRulesAmazonIpReputationList',
-	'AWSManagedRulesAnonymousIpList',
-	'AWSManagedRulesLinuxRuleSet',
-	'AWSManagedRulesUnixRuleSet',
+type ManagedRuleGroup = {
+	name: string;
+	/** Block matching requests. Otherwise matches are only counted (log-only). */
+	block?: boolean;
+	/** Rules within the group that only count, even when the group blocks. */
+	excludedRules?: string[];
+};
+
+// Same baseline as other editorial tools (e.g. Media Atom Maker).
+const managedRuleGroups: ManagedRuleGroup[] = [
+	{
+		name: 'AWSManagedRulesCommonRuleSet',
+		block: true,
+		// Size limits catch legitimate large requests; same exclusions as Media Atom Maker
+		excludedRules: ['SizeRestrictions_BODY', 'SizeRestrictions_QUERYSTRING'],
+	},
+	{ name: 'AWSManagedRulesKnownBadInputsRuleSet' },
+	{ name: 'AWSManagedRulesAdminProtectionRuleSet' },
+	{ name: 'AWSManagedRulesAmazonIpReputationList' },
+	{ name: 'AWSManagedRulesAnonymousIpList' },
+	{ name: 'AWSManagedRulesLinuxRuleSet' },
+	{ name: 'AWSManagedRulesUnixRuleSet' },
 ];
 
-const countManagedRuleGroup = (
-	name: string,
+const managedRuleGroupRule = (
+	{ name, block = false, excludedRules = [] }: ManagedRuleGroup,
 	index: number,
 ): CfnWebACL.RuleProperty => ({
 	name: `AWS-${name}`,
 	priority: index + 1,
-	overrideAction: { count: {} },
+	overrideAction: block ? { none: {} } : { count: {} },
 	statement: {
 		managedRuleGroupStatement: {
 			vendorName: 'AWS',
 			name,
+			...(excludedRules.length > 0 && {
+				excludedRules: excludedRules.map((rule) => ({ name: rule })),
+			}),
 		},
 	},
 	visibilityConfig: {
@@ -39,9 +56,10 @@ const countManagedRuleGroup = (
 /**
  * AWS WAF Web ACL for Newswires CloudFront distribution.
  *
- * Rules included (all in COUNT/log-only mode):
- * - AWS managed rule groups (same baseline as other editorial tools, e.g. Media Atom Maker)
- * - Rate limiting (2000 requests per 5 minutes per IP)
+ * Rules included:
+ * - AWS managed rule groups. The Common Rule Set blocks (except its size-restriction
+ *   rules); all other groups are in COUNT/log-only mode
+ * - Rate limiting (2000 requests per 5 minutes per IP), COUNT/log-only
  *
  * Full request logs are written to the CloudWatch log group
  * `aws-waf-logs-newswires-<STAGE>` in us-east-1.
@@ -74,7 +92,7 @@ export class NewswiresWaf extends GuStack {
 				})),
 			},
 			rules: [
-				...managedRuleGroups.map(countManagedRuleGroup),
+				...managedRuleGroups.map(managedRuleGroupRule),
 				{
 					name: 'RateLimitRule',
 					priority: managedRuleGroups.length + 1,

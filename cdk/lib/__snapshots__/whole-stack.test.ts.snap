@@ -7823,11 +7823,19 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesCommonRuleSet",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 1,
             "Statement": {
               "ManagedRuleGroupStatement": {
+                "ExcludedRules": [
+                  {
+                    "Name": "SizeRestrictions_BODY",
+                  },
+                  {
+                    "Name": "SizeRestrictions_QUERYSTRING",
+                  },
+                ],
                 "Name": "AWSManagedRulesCommonRuleSet",
                 "VendorName": "AWS",
               },
