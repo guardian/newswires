@@ -7823,11 +7823,19 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesCommonRuleSet",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 1,
             "Statement": {
               "ManagedRuleGroupStatement": {
+                "ExcludedRules": [
+                  {
+                    "Name": "SizeRestrictions_BODY",
+                  },
+                  {
+                    "Name": "SizeRestrictions_QUERYSTRING",
+                  },
+                ],
                 "Name": "AWSManagedRulesCommonRuleSet",
                 "VendorName": "AWS",
               },
@@ -7841,7 +7849,7 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesKnownBadInputsRuleSet",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 2,
             "Statement": {
@@ -7859,7 +7867,7 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesAdminProtectionRuleSet",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 3,
             "Statement": {
@@ -7877,7 +7885,7 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesAmazonIpReputationList",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 4,
             "Statement": {
@@ -7895,12 +7903,20 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesAnonymousIpList",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 5,
             "Statement": {
               "ManagedRuleGroupStatement": {
                 "Name": "AWSManagedRulesAnonymousIpList",
+                "RuleActionOverrides": [
+                  {
+                    "ActionToUse": {
+                      "Count": {},
+                    },
+                    "Name": "HostingProviderIPList",
+                  },
+                ],
                 "VendorName": "AWS",
               },
             },
@@ -7913,7 +7929,7 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesLinuxRuleSet",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 6,
             "Statement": {
@@ -7931,7 +7947,7 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesUnixRuleSet",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 7,
             "Statement": {
