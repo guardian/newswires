@@ -7903,12 +7903,20 @@ exports[`createStacks > should create WiresFeeds and Newswires stacks with corre
           {
             "Name": "AWS-AWSManagedRulesAnonymousIpList",
             "OverrideAction": {
-              "Count": {},
+              "None": {},
             },
             "Priority": 5,
             "Statement": {
               "ManagedRuleGroupStatement": {
                 "Name": "AWSManagedRulesAnonymousIpList",
+                "RuleActionOverrides": [
+                  {
+                    "ActionToUse": {
+                      "Count": {},
+                    },
+                    "Name": "HostingProviderIPList",
+                  },
+                ],
                 "VendorName": "AWS",
               },
             },

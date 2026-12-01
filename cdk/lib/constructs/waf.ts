@@ -12,6 +12,8 @@ type ManagedRuleGroup = {
 	block?: boolean;
 	/** Rules within the group that only count, even when the group blocks. */
 	excludedRules?: string[];
+	/** Rules within the group whose action is overridden to COUNT (RuleActionOverrides). */
+	countOnlyRules?: string[];
 };
 
 // Same baseline as other editorial tools (e.g. Media Atom Maker).
@@ -25,13 +27,23 @@ const managedRuleGroups: ManagedRuleGroup[] = [
 	{ name: 'AWSManagedRulesKnownBadInputsRuleSet' },
 	{ name: 'AWSManagedRulesAdminProtectionRuleSet' },
 	{ name: 'AWSManagedRulesAmazonIpReputationList' },
-	{ name: 'AWSManagedRulesAnonymousIpList' },
+	{
+		name: 'AWSManagedRulesAnonymousIpList',
+		block: true,
+		// Hosting provider IPs match legitimate traffic; same override as Media Atom Maker
+		countOnlyRules: ['HostingProviderIPList'],
+	},
 	{ name: 'AWSManagedRulesLinuxRuleSet' },
 	{ name: 'AWSManagedRulesUnixRuleSet' },
 ];
 
 const managedRuleGroupRule = (
-	{ name, block = false, excludedRules = [] }: ManagedRuleGroup,
+	{
+		name,
+		block = false,
+		excludedRules = [],
+		countOnlyRules = [],
+	}: ManagedRuleGroup,
 	index: number,
 ): CfnWebACL.RuleProperty => ({
 	name: `AWS-${name}`,
@@ -43,6 +55,12 @@ const managedRuleGroupRule = (
 			name,
 			...(excludedRules.length > 0 && {
 				excludedRules: excludedRules.map((rule) => ({ name: rule })),
+			}),
+			...(countOnlyRules.length > 0 && {
+				ruleActionOverrides: countOnlyRules.map((rule) => ({
+					name: rule,
+					actionToUse: { count: {} },
+				})),
 			}),
 		},
 	},
@@ -57,8 +75,9 @@ const managedRuleGroupRule = (
  * AWS WAF Web ACL for Newswires CloudFront distribution.
  *
  * Rules included:
- * - AWS managed rule groups. The Common Rule Set blocks (except its size-restriction
- *   rules); all other groups are in COUNT/log-only mode
+ * - AWS managed rule groups. The Common Rule Set (except its size-restriction rules)
+ *   and Anonymous IP List (except HostingProviderIPList) block; all other groups
+ *   are in COUNT/log-only mode
  * - Rate limiting (2000 requests per 5 minutes per IP), COUNT/log-only
  *
  * Full request logs are written to the CloudWatch log group
