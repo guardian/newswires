@@ -24,17 +24,17 @@ const managedRuleGroups: ManagedRuleGroup[] = [
 		// Size limits catch legitimate large requests; same exclusions as Media Atom Maker
 		excludedRules: ['SizeRestrictions_BODY', 'SizeRestrictions_QUERYSTRING'],
 	},
-	{ name: 'AWSManagedRulesKnownBadInputsRuleSet' },
-	{ name: 'AWSManagedRulesAdminProtectionRuleSet' },
-	{ name: 'AWSManagedRulesAmazonIpReputationList' },
+	{ name: 'AWSManagedRulesKnownBadInputsRuleSet', block: true },
+	{ name: 'AWSManagedRulesAdminProtectionRuleSet', block: true },
+	{ name: 'AWSManagedRulesAmazonIpReputationList', block: true },
 	{
 		name: 'AWSManagedRulesAnonymousIpList',
 		block: true,
 		// Hosting provider IPs match legitimate traffic; same override as Media Atom Maker
 		countOnlyRules: ['HostingProviderIPList'],
 	},
-	{ name: 'AWSManagedRulesLinuxRuleSet' },
-	{ name: 'AWSManagedRulesUnixRuleSet' },
+	{ name: 'AWSManagedRulesLinuxRuleSet', block: true },
+	{ name: 'AWSManagedRulesUnixRuleSet', block: true },
 ];
 
 const managedRuleGroupRule = (
@@ -75,9 +75,9 @@ const managedRuleGroupRule = (
  * AWS WAF Web ACL for Newswires CloudFront distribution.
  *
  * Rules included:
- * - AWS managed rule groups. The Common Rule Set (except its size-restriction rules)
- *   and Anonymous IP List (except HostingProviderIPList) block; all other groups
- *   are in COUNT/log-only mode
+ * - AWS managed rule groups, all blocking (same as Media Atom Maker), except the
+ *   Common Rule Set's size-restriction rules and the Anonymous IP List's
+ *   HostingProviderIPList, which only count
  * - Rate limiting (2000 requests per 5 minutes per IP), COUNT/log-only
  *
  * Full request logs are written to the CloudWatch log group
