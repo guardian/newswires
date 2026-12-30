@@ -11,7 +11,7 @@ export type ContentFromNitf = {
 };
 
 export function nitfBlockToHtml(block: HTMLElement): string {
-	const clonedBlock = block.clone() as HTMLElement;
+	const clonedBlock = block.clone();
 	for (const hl2 of clonedBlock.querySelectorAll('hl2')) {
 		hl2.tagName = 'h2';
 	}
