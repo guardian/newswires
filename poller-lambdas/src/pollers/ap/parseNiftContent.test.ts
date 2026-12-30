@@ -1,23 +1,32 @@
+import type { HTMLElement } from 'node-html-parser';
 import { parse } from 'node-html-parser';
 import { fixture1 } from './fixtures/fixture.1';
 import { fixture2 } from './fixtures/fixture.2';
 import { nitfBlockToHtml, parseNitfContent } from './parseNitfContent';
 
+function parseBlock(html: string): HTMLElement {
+	const block = parse(html).querySelector('block');
+	if (!block) throw new Error('Expected a <block> element');
+	return block;
+}
+
 describe('nitfToHtml', () => {
 	it('should convert hl2 tags to h2 tags', () => {
-		const originalObject = parse('<block><hl2>hello world</hl2></block>');
+		const originalObject = parseBlock('<block><hl2>hello world</hl2></block>');
 		const htmlString = nitfBlockToHtml(originalObject);
 		expect(htmlString).toBe('<h2>hello world</h2>');
 	});
 
 	it('should handle both strings and numbers as the content of leaf nodes', () => {
-		const originalObject = parse('<block><hl2>1</hl2><hl2>2a</hl2></block>');
+		const originalObject = parseBlock(
+			'<block><hl2>1</hl2><hl2>2a</hl2></block>',
+		);
 		const htmlString = nitfBlockToHtml(originalObject);
 		expect(htmlString).toBe('<h2>1</h2><h2>2a</h2>');
 	});
 
 	it('should preserve the order of elements, even when there are multiple of the same tag type', () => {
-		const originalObject = parse(
+		const originalObject = parseBlock(
 			'<block><hl2>1</hl2><p>2</p><p>3</p><hl2>4</hl2><p>5</p></block>',
 		);
 		const htmlString = nitfBlockToHtml(originalObject);
@@ -26,7 +35,7 @@ describe('nitfToHtml', () => {
 	});
 
 	it('should handle nested tags', () => {
-		const originalObject = parse(
+		const originalObject = parseBlock(
 			'<block><hl2><p><span>2</span></p></hl2></block>',
 		);
 		const htmlString = nitfBlockToHtml(originalObject);
@@ -35,7 +44,7 @@ describe('nitfToHtml', () => {
 	});
 
 	it('should handle nested tags at the same level as leaf nodes', () => {
-		const originalObject = parse(
+		const originalObject = parseBlock(
 			'<block><p>1<span><hl2>2</hl2></span></p></block>',
 		);
 		const htmlString = nitfBlockToHtml(originalObject);
@@ -44,7 +53,7 @@ describe('nitfToHtml', () => {
 	});
 
 	it('should remove <media> tags, <media-reference> tags, and any of their contents', () => {
-		const originalObject = parse(`<block>
+		const originalObject = parseBlock(`<block>
 			<p>hello</p>
 			<media-reference>media reference</media-reference>
 			<media>media</media>
