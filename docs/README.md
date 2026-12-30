@@ -7,3 +7,7 @@ Architecture Decision Records (ADRs), and other context associated with this pro
 
 - [What is an ADR?](https://adr.github.io/)
 - [ADRs for this project](./adrs)
+
+## Reference
+
+- [How presets work](./presets.md): exactly how a story ends up in a given preset
