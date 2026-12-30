@@ -68,6 +68,15 @@ dependencyOverrides ++= Seq(
   "com.google.guava" % "guava" % "33.7.2-jre"
 )
 
+val jjwtVersion = "0.13.0"
+
+// Play 3.0.x pins vulnerable jjwt 0.11.5 for its session/flash cookie codec
+dependencyOverrides ++= Seq(
+  "io.jsonwebtoken" % "jjwt-api",
+  "io.jsonwebtoken" % "jjwt-impl",
+  "io.jsonwebtoken" % "jjwt-jackson"
+).map(_ % jjwtVersion)
+
 dependencyOverrides ++= Seq(
   "autoscaling",
   "ec2",
