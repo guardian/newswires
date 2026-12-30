@@ -68,6 +68,13 @@ dependencyOverrides ++= Seq(
   "com.google.guava" % "guava" % "33.7.2-jre"
 )
 
+val jjwtVersion = "0.13.0"
+val dependencyOverrides ++= Seq(
+  "io.jsonwebtoken" % "jjwt-api",
+  "io.jsonwebtoken" % "jjwt-impl",
+  "io.jsonwebtoken" % "jjwt-jackson"
+).map(_ % jjwtVersion)
+
 dependencyOverrides ++= Seq(
   "autoscaling",
   "ec2",
