@@ -69,7 +69,9 @@ dependencyOverrides ++= Seq(
 )
 
 val jjwtVersion = "0.13.0"
-val dependencyOverrides ++= Seq(
+
+// Play 3.0.x pins vulnerable jjwt 0.11.5 for its session/flash cookie codec
+dependencyOverrides ++= Seq(
   "io.jsonwebtoken" % "jjwt-api",
   "io.jsonwebtoken" % "jjwt-impl",
   "io.jsonwebtoken" % "jjwt-jackson"
